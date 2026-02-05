@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine?</title>
+<style>
+    :root{
+      --bg: #e7c6cf;
+      --card: #f7f3f4;
+      --text: #111;
+      --muted: #666;
+      --yes: #7b3fe4;
+      --no: #e9e9e9;
+      --shadow: 0 18px 40px rgba(0,0,0,0.12);
+      --radius: 18px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+    html, body { height: 100%; }
+    body{
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .card{
+      width: min(760px, 92vw);
+      min-height: 330px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 34px 28px 26px;
+      position: relative;
+      text-align: center;
+    }
+    .icon{
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+    }
+    .icon svg{ width: 88px; height: 88px; display: block; }
+    h1{
+      margin: 0 0 22px;
+      font-size: clamp(22px, 3.2vw, 38px);
+      line-height: 1.1;
+      color: var(--text);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+.purple-heart{
+  font-size: 40px;
+  margin-bottom: 18px;
+}
+    .btn-row{
+      display: flex;
+      justify-content: center;
+align-items: center;
+      gap: 25px;
+      margin-top: 20px;
+position: relative;
+  height: 70px;
+    }
+    .yes{
+      border: none;
+      background: var(--yes);
+      color: #fff;
+      border-radius: 999px;
+      padding: 14px 34px;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 18px rgba(230,27,107,0.25);
+      transition: transform 120ms ease;
+      user-select: none;
+    }
+    .yes:active{ transform: scale(0.98); }
+
+    /* No button is absolutely positioned inside the card so it can "run away" */
+    .no{
+  position: static;
+  background: #e9e9e9;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.no.escape{
+  position: absolute;
+}
+    .hint{
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Success state */
+    .yay{
+      display: none;
+    }
+    .yay h2{
+      margin: 6px 0 18px;
+      font-size: clamp(26px, 4vw, 42px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .media{
+      width: min(520px, 86vw);
+      aspect-ratio: 1 / 1;
+      background: #ddd;
+      border-radius: 14px;
+      margin: 0 auto;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.14);
+    }
+    .media img{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Confetti */
+    .confetti{
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: var(--radius);
+      display: none;
+    }
+    .piece{
+      position: absolute;
+      width: 8px;
+      height: 12px;
+      opacity: 0.9;
+      transform: translateY(-20px) rotate(0deg);
+      animation: fall 1200ms linear forwards;
+    }
+    @keyframes fall{
+      to { transform: translateY(420px) rotate(520deg); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="card" id="card">
+    <div class="ask" id="ask">
+      <div class="icon" aria-hidden="true">
+        <!-- Simple cute face + heart (no external assets needed) -->
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="rgba(0,0,0,0.12)"/>
+            </filter>
+          </defs>
+          <g filter="url(#soft)">
+            <circle cx="55" cy="60" r="38" fill="#f3b989"/>
+            <circle cx="42" cy="58" r="4.2" fill="#111"/>
+            <circle cx="63" cy="58" r="4.2" fill="#111"/>
+            <path d="M52 66 Q55 70 58 66" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+            <path d="M84 36
+                     C84 30 79 27 75 27
+                     C71 27 67 30 67 36
+                     C67 30 63 27 59 27
+                     C55 27 50 30 50 36
+                     C50 50 67 57 67 57
+                     C67 57 84 50 84 36Z"
+                  fill="#e61b6b"/>
+          </g>
+        </svg>
+      </div>
+
+      <h1><span id="name">Fariooda,</span> will you be my valentine?</h1>
+	<div class="purple-heart">💜</div>
+
+      <div class="btn-row">
+  	<button class="yes" id="yesBtn">Yes</button>
+  	<button class="no" id="noBtn">No</button>
+</div>
+
+      <div class="hint" id="hint">Good luck trying to click on "No" 😈</div>
+    </div>
+
+    <div class="yay" id="yay">
+      <div class="icon" aria-hidden="true">
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="60" r="46" fill="#f3b989"/>
+          <circle cx="44" cy="55" r="6" fill="#111"/>
+          <circle cx="76" cy="55" r="6" fill="#111"/>
+          <path d="M42 72 Q60 92 78 72" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/>
+          <path d="M96 34
+                   C96 26 90 22 84 22
+                   C78 22 72 26 72 34
+                   C72 26 66 22 60 22
+                   C54 22 48 26 48 34
+                   C48 54 72 64 72 64
+                   C72 64 96 54 96 34Z"
+                fill="#e61b6b"/>
+        </svg>
+      </div>
+      <h2>YAYY HABOOBAAAA! 🎉</h2>
+      <div class="media">
+        <!-- Replace this with any image/gif you want. You can also use a local file path. -->
+        <img id="yayImg" alt="celebration" src=>
+      </div>
+      <div class="hint" style="margin-top:14px;">You can close this tab now.</div>
+    </div>
+
+    <div class="confetti" id="confetti"></div>
+  </div>
+
+  <script>
+    // Edit these two lines only.
+    const GIRLFRIEND_NAME = "Fariooda,";
+    const SUCCESS_IMAGE_URL = "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExaGwwbTlqMWQxM2NvbG5sbTYwNjl2OXVpdTR3cmRsYjQzNGs0cDhjbyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/am3F7Jza1p7vGOYdyg/giphy.gif";
+
+    const card = document.getElementById("card");
+    const ask = document.getElementById("ask");
+    const yay = document.getElementById("yay");
+    const nameEl = document.getElementById("name");
+    const yayImg = document.getElementById("yayImg");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const confetti = document.getElementById("confetti");
+
+setInterval(() => {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.textContent = "💜";
+  heart.style.left = Math.random() * 100 + "vw";
+  bgFx.appendChild(heart);
+  setTimeout(() => heart.remove(), 8000);
+}, 600);
+
+
+    nameEl.textContent = GIRLFRIEND_NAME;
+    yayImg.src = SUCCESS_IMAGE_URL;
+
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+    function placeNoButtonRandomly(){
+  const row = document.querySelector(".btn-row");
+  const rowRect = row.getBoundingClientRect();
+  const noRect = noBtn.getBoundingClientRect();
+  const yesRect = yesBtn.getBoundingClientRect();
+
+  const padding = 10;
+
+  // Force "No" to stay to the RIGHT of the "Yes" button (no overlap)
+  const minX = (yesRect.right - rowRect.left) + 20;
+  const maxX = rowRect.width - noRect.width - padding;
+
+  // Keep it inside the row vertically
+  const minY = 8;
+  const maxY = rowRect.height - noRect.height - 8;
+
+  const x = Math.max(minX, Math.random() * (maxX - minX) + minX);
+  const y = Math.random() * (maxY - minY) + minY;
+
+  noBtn.style.left = x + "px";
+  noBtn.style.top  = y + "px";
+}
+
+
+    function cursorCloseToNoButton(clientX, clientY){
+      const b = noBtn.getBoundingClientRect();
+      const cx = clamp(clientX, b.left, b.right);
+      const cy = clamp(clientY, b.top, b.bottom);
+      const dx = clientX - cx;
+      const dy = clientY - cy;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      return dist < 70; // sensitivity radius
+    }
+
+document.addEventListener("mousemove", (e) => {
+  if (!noBtn.classList.contains("escape")) return;
+  if (cursorCloseToNoButton(e.clientX, e.clientY)) {
+    placeNoButtonRandomly();
+  }
+});
+
+    noBtn.addEventListener("mouseenter", () => {
+  noBtn.classList.add("escape");
+  placeNoButtonRandomly();
+});
+
+    // Mobile: dodge on touch attempt
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+    }, { passive: false });
+
+    // Also dodge if they try to click it anyway.
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+    });
+
+    function launchConfetti(){
+      confetti.style.display = "block";
+      confetti.innerHTML = "";
+      const colors = ["#e61b6b","#111","#fff","#ffd1e3","#f3b989"];
+
+      for(let i=0;i<70;i++){
+        const p = document.createElement("div");
+        p.className = "piece";
+        p.style.left = (Math.random()*100) + "%";
+        p.style.top = (-10 - Math.random()*120) + "px";
+        p.style.background = colors[Math.floor(Math.random()*colors.length)];
+        p.style.animationDelay = (Math.random()*180) + "ms";
+        p.style.borderRadius = Math.random() > 0.6 ? "999px" : "2px";
+        confetti.appendChild(p);
+      }
+
+      setTimeout(() => { confetti.style.display = "none"; confetti.innerHTML = ""; }, 1400);
+    }
+
+    yesBtn.addEventListener("click", () => {
+      ask.style.display = "none";
+      yay.style.display = "block";
+      launchConfetti();
+    });
+
+    // Initial placement so "No" isn't always in the same spot.
+  </script>
+</body>
+</html>
